@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Activity Tracker </title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+/* Animated Purple Background */
+body{
+    min-height:100vh;
+    background: linear-gradient(-45deg, #4b0082, #6a0dad, #8e2de2, #5f0a87);
+    background-size:400% 400%;
+    animation: gradientMove 10s ease infinite;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    color:white;
+}
+
+@keyframes gradientMove{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+/* Header */
+header{
+    padding:30px;
+    text-align:center;
+    animation: fadeDown 1s ease;
+}
+
+header h1{
+    font-size:38px;
+    letter-spacing:2px;
+}
+
+header p{
+    opacity:0.9;
+    margin-top:5px;
+}
+
+@keyframes fadeDown{
+    from{opacity:0; transform:translateY(-30px);}
+    to{opacity:1; transform:translateY(0);}
+}
+
+/* Glass Container */
+.container{
+    width:90%;
+    max-width:900px;
+    background:rgba(255,255,255,0.15);
+    backdrop-filter: blur(18px);
+    border-radius:20px;
+    padding:30px;
+    box-shadow:0 15px 35px rgba(0,0,0,0.4);
+    animation: fadeUp 1s ease;
+}
+
+@keyframes fadeUp{
+    from{opacity:0; transform:translateY(40px);}
+    to{opacity:1; transform:translateY(0);}
+}
+
+/* Circular Progress */
+.progress-wrapper{
+    display:flex;
+    justify-content:center;
+    margin-bottom:30px;
+}
+
+.circle{
+    width:150px;
+    height:150px;
+    border-radius:50%;
+    background:conic-gradient(#d8b4fe 0deg, #ffffff30 0deg);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    transition:0.5s;
+    box-shadow:0 0 25px rgba(216,180,254,0.7);
+}
+
+.circle span{
+    position:absolute;
+    font-size:24px;
+    font-weight:bold;
+}
+
+/* Activity Cards */
+.activity{
+    background:rgba(255,255,255,0.2);
+    padding:18px;
+    margin-bottom:18px;
+    border-radius:15px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    transition:0.4s;
+}
+
+.activity:hover{
+    transform:translateY(-6px) scale(1.03);
+    box-shadow:0 10px 25px rgba(0,0,0,0.5);
+}
+
+.activity-info h3{
+    margin-bottom:5px;
+}
+
+.status{
+    padding:6px 14px;
+    border-radius:20px;
+    font-size:12px;
+    color:white;
+}
+
+.pending{ background:#ff4d6d; }
+.completed{ background:#00ffcc; }
+
+/* Buttons */
+button{
+    padding:8px 16px;
+    border:none;
+    border-radius:25px;
+    background:#d8b4fe;
+    color:#2d004d;
+    cursor:pointer;
+    font-weight:bold;
+    transition:0.3s;
+}
+
+button:hover{
+    background:white;
+    transform:scale(1.1);
+}
+
+/* Footer */
+footer{
+    margin-top:auto;
+    padding:15px;
+    font-size:12px;
+    opacity:0.8;
+}
+
+/* Responsive */
+@media(max-width:600px){
+    .activity{
+        flex-direction:column;
+        align-items:flex-start;
+    }
+    button{
+        margin-top:10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Student Activity Tracker </h1>
+    <p>Track your daily learning progress</p>
+</header>
+
+<div class="container">
+
+    <div class="progress-wrapper">
+        <div class="circle" id="circle">
+            <span id="progressText">0%</span>
+        </div>
+    </div>
+
+    <div id="activityList"></div>
+
+</div>
+
+<footer>
+Naan Mudhalavan | Oracle Frontend Level-1 Hackathon
+</footer>
+
+<script>
+const defaultActivities = [
+    {name:"HTML Mastery", desc:"Build semantic layout", completed:false},
+    {name:"CSS Advanced Styling", desc:"Create modern UI", completed:false},
+    {name:"JavaScript DOM", desc:"Interactive features", completed:false},
+    {name:"Frontend Assignment", desc:"Complete Level-1 task", completed:false},
+    {name:"Hackathon Final Testing", desc:"Test and polish app", completed:false}
+];
+
+function loadData(){
+    const stored = localStorage.getItem("purpleActivities");
+    return stored ? JSON.parse(stored) : defaultActivities;
+}
+
+function saveData(data){
+    localStorage.setItem("purpleActivities", JSON.stringify(data));
+}
+
+function render(){
+    const data = loadData();
+    const list = document.getElementById("activityList");
+    list.innerHTML="";
+    let completed = 0;
+
+    data.forEach((item,index)=>{
+        if(item.completed) completed++;
+
+        const div = document.createElement("div");
+        div.className="activity";
+        div.innerHTML=`
+            <div class="activity-info">
+                <h3>${item.name}</h3>
+                <p>${item.desc}</p>
+                <span class="status ${item.completed ? 'completed':'pending'}">
+                ${item.completed ? 'Completed':'Pending'}
+                </span>
+            </div>
+            <button onclick="toggle(${index})">
+                ${item.completed ? 'Undo':'Mark Done'}
+            </button>
+        `;
+        list.appendChild(div);
+    });
+
+    updateProgress(completed,data.length);
+}
+
+function toggle(index){
+    const data = loadData();
+    data[index].completed = !data[index].completed;
+    saveData(data);
+    render();
+}
+
+function updateProgress(done,total){
+    const percent = Math.round((done/total)*100);
+    document.getElementById("progressText").innerText = percent+"%";
+    document.getElementById("circle").style.background =
+        `conic-gradient(#d8b4fe ${percent*3.6}deg, #ffffff30 ${percent*3.6}deg)`;
+}
+
+render();
+</script>
+
+</body>
+</html>
